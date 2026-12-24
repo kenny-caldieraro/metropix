@@ -1,18 +1,25 @@
 <!doctype html>
-<html lang="fr">
+<!-- data-sortie="bientot" tant que la version 1.2 n'est pas en ligne sur les deux stores ; "disponible" ensuite -->
+<html lang="fr" data-sortie="bientot">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Metropix · jeu de gestion de ville en pixel art</title>
-<meta name="description" content="Fondez une ville en 1950 et faites-la grandir jusqu'à la ville de demain. Jeu de gestion de ville en pixel art pour iPhone, iPad et Android. Gratuit, sans publicité.">
-<meta property="og:title" content="Metropix">
-<meta property="og:description" content="Bâtissez votre ville en pixel art, de 1950 à la ville de demain.">
+<title>Metropix · une ville à bâtir, quinze mondes où la bâtir</title>
+<meta name="description" content="Jeu de gestion de ville en pixel art pour iPhone, iPad et Android. La ville moderne est gratuite, sans publicité et hors ligne. Quinze mondes à thème : lave, banquise, abysses, Égypte, néon…">
+<link rel="canonical" href="https://metropix.fr/">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://metropix.fr/">
+<meta property="og:title" content="Metropix, une ville et quinze mondes">
+<meta property="og:description" content="La même ville sur la lave, sous la mer ou sous les aurores. Jeu de gestion de ville en pixel art, gratuit et sans publicité.">
 <meta property="og:image" content="https://metropix.fr/img/partage.jpg">
-<meta name="theme-color" content="#141726">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#12141f">
 <link rel="icon" href="icon.png">
+<link rel="preload" as="image" href="img/mondes/moderne.webp" media="(min-width: 821px)" fetchpriority="high">
+<link rel="preload" as="image" href="img/mondes/moderne_m.webp" media="(max-width: 820px)" fetchpriority="high">
 <script type="application/ld+json">
 {"@context": "https://schema.org", "@type": "VideoGame", "name": "Metropix",
- "description": "Jeu de gestion de ville en pixel art : fondez une ville en 1950 et faites-la grandir jusqu'à la ville de demain.",
+ "description": "Jeu de gestion de ville en pixel art : une ville moderne gratuite et quinze mondes à thème.",
  "url": "https://metropix.fr/", "image": "https://metropix.fr/img/partage.jpg",
  "genre": ["Simulation", "City builder", "Strategy"], "gamePlatform": ["iOS", "iPadOS", "Android"],
  "applicationCategory": "GameApplication", "operatingSystem": "iOS, Android", "inLanguage": ["fr", "en"],
@@ -22,472 +29,489 @@
 </script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;700&family=Jersey+10&family=Silkscreen:wght@400;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;700&family=Jersey+10&display=swap" rel="stylesheet">
 <style>
+@property --fond { syntax: "<color>"; inherits: true; initial-value: #12141f; }
+@property --vif { syntax: "<color>"; inherits: true; initial-value: #f0bd4a; }
 :root {
-  --nuit: #141726;
-  --crepuscule: #2b3352;
-  --or: #e2b03c;
-  --lueur: #ffd27f;
-  --brique: #a3523c;
-  --creme: #f0ead8;
-  --brume: #a7adc0;
+  --fond: #12141f; --vif: #f0bd4a;
+  --clair: #f5f1e6; --doux: #c3c6d2;
+  --carte: color-mix(in oklab, var(--fond), white 7%);
+  --trait: color-mix(in oklab, var(--fond), white 20%);
   --pixel: "Jersey 10", ui-monospace, monospace;
-  --texte: "Figtree", system-ui, sans-serif;
-  --chiffres: "Silkscreen", ui-monospace, monospace;  /* chiffres pixel lisibles (le 5 de Pixelify ressemble à un 8) */
+  --bord: clamp(20px, 4vw, 64px);
+  transition: --fond .9s, --vif .9s;
 }
 * { box-sizing: border-box; }
-html { scroll-behavior: smooth; }
-@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
-body { margin: 0; background: var(--nuit); color: var(--creme); font: 400 1.0625rem/1.6 var(--texte); }
-img { display: block; max-width: 100%; }
-a { color: var(--lueur); }
-a:focus-visible, button:focus-visible, input:focus-visible { outline: 3px solid var(--or); outline-offset: 3px; }
-.pixel { image-rendering: pixelated; }
+html { scroll-behavior: smooth; scroll-padding-top: 20px; }
+body { margin: 0; background: var(--fond); color: var(--clair); font: 400 1.0625rem/1.6 "Figtree", system-ui, sans-serif; -webkit-font-smoothing: antialiased; overflow-x: clip; }
+img, video { display: block; max-width: 100%; }
+h1, h2, h3 { font-family: var(--pixel); font-weight: 400; margin: 0; line-height: .92; text-wrap: balance; }
+h2 { font-size: clamp(3rem, 6.4vw, 6rem); }
+p { margin: 0; }
+a { color: var(--vif); }
+button { font: inherit; color: inherit; cursor: pointer; }
+:focus-visible { outline: 3px solid var(--vif); outline-offset: 3px; }
+.cadre { width: min(1440px, 100% - 2 * var(--bord)); margin-inline: auto; }
+.saut { position: absolute; left: -9999px; }
+.saut:focus { left: 16px; top: 16px; z-index: 9; background: var(--clair); color: #12141f; padding: 10px 16px; }
 
-/* -- en-tête : la ville la nuit ------------------------------------------- */
-.hero { position: relative; min-height: min(100svh, 920px); display: grid; align-items: end; overflow: hidden; }
-.hero picture, .hero picture img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-.hero::after { content: ""; position: absolute; inset: 0;
-  background:
-    linear-gradient(90deg, rgba(20,23,38,.88) 0%, rgba(20,23,38,.6) 38%, rgba(20,23,38,0) 62%),
-    linear-gradient(180deg, rgba(20,23,38,.1) 0%, rgba(20,23,38,0) 30%, rgba(20,23,38,.7) 80%, var(--nuit) 100%); }
-@media (max-width: 900px) {
-  .hero::after { background: linear-gradient(180deg, rgba(20,23,38,.35) 0%, rgba(20,23,38,.78) 30%, rgba(20,23,38,.86) 70%, var(--nuit) 100%); }
+/* ---- En-tête : la ville qui change de monde ---- */
+.hero { position: relative; min-height: 100svh; display: grid; grid-template-rows: auto 1fr; isolation: isolate; overflow: hidden; }
+.vue { position: absolute; inset: 0; z-index: -2; }
+.vue img, .vue canvas { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 20% 40%; }
+.hero::before { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background: linear-gradient(to left, var(--fond) 0 20%, color-mix(in srgb, var(--fond) 84%, transparent) 36%, transparent 53%),
+    linear-gradient(to top, var(--fond) 0, color-mix(in srgb, var(--fond) 80%, transparent) 110px, transparent 210px),
+    linear-gradient(to bottom, color-mix(in srgb, var(--fond) 80%, transparent) 0, transparent 110px); }
+.haut { display: flex; align-items: center; gap: 28px; padding-block: 18px; }
+.haut .logo { display: flex; align-items: center; gap: 12px; color: var(--clair); text-decoration: none; font: 400 2rem/1 var(--pixel); }
+.haut .logo img { width: 44px; border-radius: 22%; }
+.haut nav { display: flex; gap: 24px; margin-left: auto; }
+.haut nav a { color: var(--clair); text-decoration: none; font-weight: 600; padding: 10px 0; }
+.haut nav a:hover { color: var(--vif); }
+.langue { display: flex; }
+.langue button { min-width: 44px; min-height: 44px; border: 0; background: none; font-weight: 700; color: var(--doux); }
+.langue button[aria-pressed="true"] { color: var(--vif); }
+.corps-hero { display: grid; grid-template-rows: 1fr auto; }
+.texte { align-self: center; justify-self: end; width: min(38%, 520px); padding-block: 16px; }
+h1 { font-size: clamp(3.5rem, 5.6vw, 6.2rem); }
+.chapo { font-size: clamp(1.1rem, 1.4vw, 1.3rem); line-height: 1.5; margin: 18px 0 26px; max-width: 34ch; }
+.stores { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+.stores a { display: block; transition: transform .15s; }
+.stores a:hover { transform: translateY(-2px); }
+.stores a:active { transform: translateY(1px); }
+.stores img { height: 52px; width: auto; }
+.ios .stores [data-store="google"], .android .stores [data-store="apple"] { display: none; }
+.fiche { margin-top: 28px; padding-top: 20px; border-top: 2px solid var(--vif); min-height: 9.5em; }
+.fiche strong { display: block; font: 400 2.6rem/1 var(--pixel); color: var(--vif); margin-bottom: 8px; }
+.fiche p { color: var(--clair); }
+.bas { padding-bottom: 18px; }
+.reglages { display: flex; gap: 10px; margin-bottom: 12px; }
+.reglages button { min-height: 44px; padding: 0 16px; border: 0; border-radius: 6px; background: color-mix(in srgb, var(--fond) 88%, transparent); font-weight: 600; }
+.reglages button:hover { background: var(--vif); color: #12141f; }
+.palette { display: grid; grid-template-columns: repeat(16, 1fr); gap: 8px; list-style: none; margin: 0; padding: 0; }
+.palette button { position: relative; display: block; width: 100%; padding: 0; border: 0; background: none; aspect-ratio: 1; border-radius: 6px; overflow: hidden; box-shadow: 0 0 0 2px color-mix(in srgb, var(--fond) 70%, transparent); transition: transform .15s; }
+.palette img { width: 100%; height: 100%; object-fit: cover; }
+.palette button:hover { transform: translateY(-4px); }
+.palette button[aria-pressed="true"] { box-shadow: 0 0 0 4px var(--vif); }
+
+section { padding-block: clamp(80px, 10vw, 150px); }
+.intro { font-size: clamp(1.1rem, 1.4vw, 1.3rem); max-width: 56ch; margin-top: 20px; color: var(--doux); }
+
+/* ---- Mur des mondes ---- */
+.mur { display: grid; grid-template-columns: repeat(4, 1fr); grid-auto-flow: dense; grid-auto-rows: 200px; gap: 12px; margin-top: 48px; padding: 0; list-style: none; }
+.mur li.grand { grid-column: span 2; grid-row: span 2; }
+.mur button { position: relative; display: block; width: 100%; height: 100%; padding: 0; border: 0; border-radius: 8px; overflow: hidden; background: var(--carte); text-align: left; }
+.mur img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: opacity .5s, transform .5s; }
+.mur img.nuit { opacity: 0; }
+.mur button:hover img { transform: scale(1.025); }
+.mur button:hover img.nuit, .mur button:focus-visible img.nuit { opacity: 1; }
+.mur span { position: absolute; inset: auto 0 0 0; padding: 50px 16px 12px; font: 400 1.9rem/1 var(--pixel); color: #fff; background: linear-gradient(to top, rgb(8 9 16 / .88), transparent); }
+.mur .grand span { font-size: clamp(2.4rem, 3.6vw, 3.6rem); padding: 90px 22px 18px; }
+.offre { display: grid; grid-template-columns: 1.1fr 1fr 1fr; gap: 40px; margin-top: 56px; align-items: start; }
+.offre strong { display: block; font: 400 2.2rem/1 var(--pixel); color: var(--vif); margin-bottom: 8px; }
+.bientot { display: none; }
+[data-sortie="bientot"] .bientot { display: block; }
+.avis { margin-top: 22px; padding: 14px 18px; border-radius: 6px; background: var(--vif); color: #12141f; font-weight: 600; width: fit-content; max-width: 100%; }
+
+/* ---- Film ---- */
+.film { padding-block: 0; }
+.film .tete { padding-bottom: 40px; }
+.film video { width: 100%; aspect-ratio: 16/9; max-height: 100svh; object-fit: cover; background: var(--carte); }
+
+/* ---- Époques ---- */
+.epoques .scene { position: relative; aspect-ratio: 16/9; border-radius: 8px; overflow: hidden; margin-top: 40px; background: var(--carte); }
+.epoques .scene img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity .5s; }
+.epoques .scene img.actif { opacity: 1; }
+.epoques .date { position: absolute; left: 0; bottom: 0; padding: 10px 24px 6px; background: var(--fond); color: var(--vif); font: 400 clamp(3rem, 7vw, 6.5rem)/.9 var(--pixel); border-top-right-radius: 8px; }
+.commandes { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 16px 32px; margin-top: 18px; }
+.choix { display: flex; flex-wrap: wrap; gap: 8px; }
+.choix button { min-height: 48px; padding: 0 20px; border: 2px solid var(--trait); border-radius: 6px; background: none; font-weight: 600; }
+.choix button:hover { border-color: var(--vif); }
+.choix button[aria-pressed="true"] { background: var(--vif); border-color: var(--vif); color: #12141f; }
+
+/* ---- Le jeu ---- */
+.jeu .corps { display: grid; grid-template-columns: 1fr 1.25fr; gap: clamp(32px, 6vw, 96px); margin-top: 56px; align-items: center; }
+.telephones { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+.telephones img { width: 100%; height: auto; border-radius: 22px; border: 6px solid #05060a; }
+.liste { margin: 0; }
+.liste div { padding: 18px 0; border-top: 1px solid var(--trait); }
+.liste dt { font: 400 1.9rem/1 var(--pixel); }
+.liste dd { margin: 6px 0 0; color: var(--doux); }
+
+/* ---- Prix, histoire, aide ---- */
+.franc { background: var(--carte); }
+.franc .cadre { display: grid; grid-template-columns: 1fr 1.25fr; gap: clamp(32px, 6vw, 96px); }
+.histoire .cadre { display: grid; grid-template-columns: 1.25fr 1fr; gap: clamp(40px, 6vw, 96px); align-items: start; }
+.histoire p + p, .histoire h2 + p { margin-top: 20px; }
+.histoire .recit { font-size: 1.2rem; max-width: 58ch; }
+.aide h2 { font-size: clamp(2.4rem, 4vw, 3.6rem); margin-bottom: 24px; }
+.fin { position: relative; min-height: 80svh; display: grid; place-items: center; text-align: center; isolation: isolate; overflow: hidden; }
+.fin > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: -2; }
+.fin::before { content: ""; position: absolute; inset: 0; z-index: -1; background: radial-gradient(closest-side, var(--fond) 25%, color-mix(in srgb, var(--fond) 78%, transparent) 60%, transparent); }
+.fin .stores { justify-content: center; margin-top: 30px; }
+footer { padding: 32px 0 48px; font-size: .95rem; color: var(--doux); }
+footer .cadre { display: flex; flex-wrap: wrap; gap: 20px 40px; justify-content: space-between; }
+footer nav { display: flex; flex-wrap: wrap; gap: 4px 22px; }
+footer a { display: inline-block; padding: 10px 0; }
+footer small { display: block; max-width: 60ch; }
+
+@media (max-width: 1100px) {
+  .palette { display: flex; overflow-x: auto; margin-inline: calc(-1 * var(--bord)); padding: 6px var(--bord); scrollbar-width: none; }
+  .palette li { flex: 0 0 60px; }
+  .palette button { aspect-ratio: 1; }
+  .texte { width: 44%; }
 }
-.hero-inner { position: relative; z-index: 1; width: min(1180px, 100% - 40px); margin: 0 auto; padding: 0 0 clamp(40px, 8vh, 96px); }
-.marque { display: flex; align-items: center; gap: 18px; }
-.marque img { width: clamp(64px, 9vw, 96px); border-radius: 22%; box-shadow: 0 10px 30px rgba(0,0,0,.45); }
-h1 { font: 700 clamp(2.6rem, 9vw, 7rem)/.9 var(--chiffres); margin: 0; color: var(--or); text-transform: uppercase;
-  text-shadow: 0 .07em 0 #6b4a12, 0 .1em .4em rgba(0,0,0,.5); }
-.accroche { font: 700 clamp(1.5rem, 3vw, 2.2rem)/1.2 var(--texte); max-width: 22ch; margin: 22px 0 26px; }
-.stores { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; }
-.stores a { display: block; }
-.stores img { height: 54px; width: auto; }  /* même hauteur pour les deux badges officiels */
-.arguments { display: flex; flex-wrap: wrap; gap: 8px 22px; margin: 0 0 26px; padding: 0; list-style: none; font-weight: 700; font-size: 1.1rem; }
-.arguments li { display: flex; align-items: center; gap: 8px; }
-.arguments li::before { content: ""; width: 14px; height: 14px; background: var(--or);
-  clip-path: polygon(0 55%, 18% 37%, 40% 58%, 82% 12%, 100% 30%, 40% 92%); }
-.nostalgie { color: #c9cdd9; font-size: 1.1rem; max-width: 44ch; margin: -10px 0 24px; }
-.hero-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); gap: 50px; align-items: end; }
-.paysage { border-radius: 30px; padding: 10px; background: #232634; box-shadow: inset 0 0 0 2px #3a3f52, 0 30px 80px rgba(0,0,0,.6);
-  transform: rotate(-2deg); }
-.paysage video { display: block; width: 100%; border-radius: 22px; aspect-ratio: 16 / 9; object-fit: cover; background: var(--crepuscule); }
-.paysage { position: relative; }
-.paysage figcaption { position: absolute; left: -9999px; }
-.lecture { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); display: flex; align-items: center; gap: 10px;
-  padding: 14px 22px; border: 0; border-radius: 999px; background: rgba(20,23,38,.85); color: var(--creme); font: 700 1rem var(--texte); cursor: pointer; }
-.lecture::before { content: ""; width: 0; height: 0; border-style: solid; border-width: 8px 0 8px 13px; border-color: transparent transparent transparent var(--or); }
-.lecture[hidden] { display: none; }
-.qr { display: none; align-items: center; gap: 12px; margin-left: 8px; color: var(--brume); font-size: .9rem; line-height: 1.3; }
-.qr span { max-width: 9.5em; }
-.qr img { width: 76px; height: 76px; border-radius: 8px; image-rendering: pixelated; }
-.ordinateur .qr { display: flex; }
-.ios [data-store="google"], .android [data-store="apple"] { display: none; }
-.langue { position: absolute; top: 18px; right: 20px; z-index: 2; display: flex; gap: 4px;
-  background: rgba(20,23,38,.6); border-radius: 999px; padding: 4px; backdrop-filter: blur(6px); }
-.langue button { font: 700 .85rem var(--texte); color: var(--creme); background: none; border: 0; padding: 6px 12px; border-radius: 999px; cursor: pointer; }
-.langue button[aria-pressed="true"] { background: var(--or); color: var(--nuit); }
-
-/* -- le curseur des époques (l'élément fort de la page) ----------------------- */
-.epoques { width: min(1180px, 100% - 40px); margin: clamp(64px, 10vw, 120px) auto 0; }
-.epoques h2, .jeu h2, .presse h2 { font: 400 clamp(2.4rem, 6vw, 4.2rem)/1 var(--pixel); margin: 0 0 12px; }
-.intro { color: var(--brume); max-width: 60ch; margin: 0 0 28px; }
-.scene { position: relative; aspect-ratio: 3 / 2; border-radius: 14px; overflow: hidden; background: var(--crepuscule);
-  box-shadow: 0 30px 80px rgba(0,0,0,.5); }
-.scene img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity .7s ease; }
-.scene img.actif { opacity: 1; }
-@media (prefers-reduced-motion: reduce) { .scene img { transition: none; } }
-.annee { position: absolute; left: 22px; bottom: 18px; font: 700 clamp(2.6rem, 8vw, 5.6rem)/1 var(--chiffres); color: var(--creme);
-  text-shadow: 0 4px 0 rgba(0,0,0,.35), 0 0 30px rgba(0,0,0,.4); pointer-events: none; }
-.frise { position: relative; margin-top: 26px; }
-.frise input { width: 100%; appearance: none; background: none; height: 34px; margin: 0; cursor: pointer; }
-.frise input::-webkit-slider-runnable-track { height: 6px; background: linear-gradient(90deg, var(--brique), var(--or), #7fc4d8, #8cc46a); border-radius: 3px; }
-.frise input::-moz-range-track { height: 6px; background: linear-gradient(90deg, var(--brique), var(--or), #7fc4d8, #8cc46a); border-radius: 3px; }
-.frise input::-webkit-slider-thumb { appearance: none; width: 28px; height: 28px; margin-top: -11px; background: var(--creme);
-  border: 4px solid var(--nuit); box-shadow: 0 0 0 3px var(--or); border-radius: 6px; }
-.frise input::-moz-range-thumb { width: 22px; height: 22px; background: var(--creme); border: 4px solid var(--nuit); box-shadow: 0 0 0 3px var(--or); border-radius: 6px; }
-.reperes { display: grid; grid-template-columns: repeat(4, 1fr); margin-top: 6px; }
-.reperes button { background: none; border: 0; color: var(--brume); font: 700 1rem var(--chiffres); text-align: left; padding: 6px 0; cursor: pointer; }
-.reperes button:nth-child(2), .reperes button:nth-child(3) { text-align: center; }
-.reperes button:last-child { text-align: right; }
-.reperes button[aria-pressed="true"] { color: var(--or); }
-.legende { min-height: 3.3em; margin: 14px 0 0; max-width: 62ch; }
-.legende strong { color: var(--lueur); font-weight: 700; }
-
-/* -- le jeu en main ---------------------------------------------------------- */
-.jeu { width: min(1180px, 100% - 40px); margin: clamp(80px, 12vw, 150px) auto 0; }
-.film { margin-top: 36px; border-radius: 14px; overflow: hidden; box-shadow: 0 30px 80px rgba(0,0,0,.5); background: var(--crepuscule); }
-.film video { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; }
-.pieges { width: min(1180px, 100% - 40px); margin: clamp(80px, 12vw, 150px) auto 0; display: grid;
-  grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); gap: 50px; align-items: center; }
-.pieges h2 { font: 400 clamp(2.4rem, 6vw, 4.2rem)/1 var(--pixel); margin: 0 0 14px; }
-.pieges p { color: var(--brume); max-width: 46ch; margin: 0; }
-.pieges ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
-.pieges li { display: flex; gap: 16px; align-items: baseline; padding: 16px 20px; border-radius: 12px; background: rgba(43,51,82,.55); font-size: 1.1rem; }
-.pieges li strong { color: var(--lueur); font-weight: 700; min-width: 8.5em; }
-.histoire { width: min(1000px, 100% - 40px); margin: clamp(90px, 13vw, 160px) auto 0; display: grid;
-  grid-template-columns: 320px minmax(0, 1fr); gap: 50px; align-items: center; }
-.histoire .avatar { width: 320px; aspect-ratio: 1; border-radius: 24px; background: var(--crepuscule); image-rendering: pixelated;
-  box-shadow: 0 20px 50px rgba(0,0,0,.45); object-fit: cover; }
-.histoire h2 { font: 400 clamp(2.4rem, 6vw, 4.2rem)/1 var(--pixel); margin: 0 0 18px; }
-.histoire p { font-size: 1.15rem; line-height: 1.7; max-width: 58ch; margin: 0 0 16px; }
-.histoire .signature { color: var(--lueur); font-weight: 700; margin-top: 24px; display: flex; align-items: center; gap: 14px; }
-.histoire .signature img { width: 56px; height: 56px; border-radius: 14px; image-rendering: pixelated; }
-.histoire .clin { color: var(--brume); font-size: 1rem; }
-@media (max-width: 760px) { .histoire { grid-template-columns: 1fr; gap: 24px; } .histoire .avatar { width: 100%; max-width: 420px; } }
-.final { position: relative; margin-top: clamp(90px, 13vw, 160px); min-height: 520px; display: grid; place-items: center; text-align: center; overflow: hidden; }
-.final img.fond { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-.final::before { content: ""; position: absolute; inset: 0; z-index: 1; background: linear-gradient(180deg, var(--nuit) 0%, rgba(20,23,38,.55) 30%, rgba(20,23,38,.7) 70%, var(--nuit) 100%); }
-.final > div { position: relative; z-index: 2; padding: 40px 20px; }
-.final img.icone { width: 112px; border-radius: 22%; margin: 0 auto 20px; box-shadow: 0 16px 40px rgba(0,0,0,.5); }
-.final h2 { font: 400 clamp(2.6rem, 7vw, 5rem)/1 var(--pixel); margin: 0 0 22px; }
-.final .stores { justify-content: center; }
-.barre { position: fixed; left: 10px; right: 10px; bottom: 10px; z-index: 20; display: none; align-items: center; gap: 12px;
-  padding: 10px 10px 10px 12px; border-radius: 16px; background: rgba(28,32,52,.94); backdrop-filter: blur(10px);
-  box-shadow: 0 10px 30px rgba(0,0,0,.5); transform: translateY(140%); transition: transform .35s ease; }
-.barre.visible { transform: none; }
-.barre img { width: 42px; height: 42px; border-radius: 22%; }
-.barre div { flex: 1; line-height: 1.25; }
-.barre strong { display: block; }
-.barre span { color: var(--brume); font-size: .9rem; }
-.barre a { padding: 12px 18px; border-radius: 10px; background: var(--or); color: var(--nuit); font-weight: 700; text-decoration: none; }
-@media (prefers-reduced-motion: reduce) { .barre { transition: none; } .paysage { transform: none; } }
-.vitrine { display: grid; grid-template-columns: repeat(3, 1fr); gap: clamp(18px, 3vw, 40px); align-items: start; margin-top: 36px; }
-.vitrine figure { margin: 0; }
-.vitrine figure:nth-child(2) { margin-top: 60px; }
-.telephone { border-radius: 34px; padding: 9px; background: #232634; box-shadow: inset 0 0 0 2px #3a3f52, 0 26px 60px rgba(0,0,0,.5); }
-.telephone img { border-radius: 26px; width: 100%; aspect-ratio: 1206 / 2622; object-fit: cover; }
-.vitrine figcaption { margin-top: 18px; }
-.vitrine h3 { font: 400 1.75rem/1.1 var(--pixel); color: var(--lueur); margin: 0 0 6px; }
-.vitrine p { margin: 0; color: var(--brume); }
-.aussi { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 10px 40px; margin: 70px 0 0; padding: 0; list-style: none; }
-.aussi li { padding: 14px 0; border-top: 1px solid rgba(240,234,216,.14); }
-.aussi strong { display: block; color: var(--creme); }
-.aussi span { color: var(--brume); }
-
-/* -- presse, assistance, pied de page --------------------------------------------- */
-.presse { width: min(1180px, 100% - 40px); margin: clamp(80px, 12vw, 150px) auto 0; }
-.faq { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 0 40px; }
-.faq div { border-top: 1px solid rgba(240,234,216,.14); padding: 6px 0 14px; }
-.presse p { color: var(--brume); max-width: 52ch; }
-.bouton { display: inline-block; margin-top: 10px; padding: 14px 22px; border-radius: 10px; background: var(--or); color: var(--nuit);
-  font: 700 1rem var(--texte); text-decoration: none; }
-.faq dt { font-weight: 700; margin-top: 16px; }
-.faq dd { margin: 4px 0 0; color: var(--brume); }
-footer { width: min(1180px, 100% - 40px); margin: 110px auto 0; padding: 30px 0 50px; border-top: 1px solid rgba(240,234,216,.14);
-  display: flex; flex-wrap: wrap; justify-content: space-between; gap: 14px; color: var(--brume); font-size: .95rem; }
-footer nav { display: flex; flex-wrap: wrap; gap: 20px; }
-footer a { color: var(--brume); }
-
-@media (max-width: 900px) {
-  .hero-grid { grid-template-columns: 1fr; gap: 34px; }
-  .paysage { transform: none; max-width: 560px; }
-  .pieges { grid-template-columns: 1fr; gap: 26px; }
+@media (max-width: 820px) {
+  .haut nav { display: none; }
+  .haut .langue { margin-left: auto; }
+  .hero { display: block; min-height: 0; padding-bottom: 30px; }
+  .vue { inset: 0 0 auto 0; height: 62svh; }
+  .vue img, .vue canvas { object-position: 0 50%; }
+  .hero::before { height: 62svh; bottom: auto; background: linear-gradient(to top, var(--fond) 0, transparent 34%), linear-gradient(to bottom, color-mix(in srgb, var(--fond) 82%, transparent) 0, transparent 100px); }
+  .hero .corps-hero { display: flex; flex-direction: column; padding-top: calc(62svh - 150px); }
+  .texte { width: 100%; order: 2; padding-top: 22px; }
+  .bas { order: 1; padding-bottom: 0; }
+  .fiche { min-height: 10.5em; margin-top: 26px; }
+  .reglages { justify-content: flex-end; }
+  .mur { grid-template-columns: 1fr 1fr; grid-auto-rows: 130px; gap: 8px; }
+  .mur span { font-size: 1.5rem; padding: 40px 12px 10px; }
+  .offre, .jeu .corps, .franc .cadre, .histoire .cadre { grid-template-columns: 1fr; gap: 32px; }
+  .epoques .scene { aspect-ratio: 1; }
 }
-@media (max-width: 760px) {
-  .barre { display: flex; }
-  footer { padding-bottom: 110px; }
-  .vitrine { grid-template-columns: 1fr; max-width: 360px; margin-inline: auto; }
-  .vitrine figure:nth-child(2) { margin-top: 0; }
-  .presse { grid-template-columns: 1fr; }
-  .stores img { height: 46px; }
-}
+@media (prefers-reduced-motion: reduce) { *, :root { transition: none !important; scroll-behavior: auto !important; } }
 </style>
 </head>
 <body>
-
+<a class="saut" href="#mondes" data-i18n="saut">Aller au contenu</a>
 <header class="hero">
-  <picture>
-    <source media="(max-aspect-ratio: 4/5)" srcset="img/titre.jpg">
-    <img src="img/panorama.jpg" alt="Une ville en pixel art au crépuscule : vieux quartier de briques, tours de verre et immeubles végétalisés au bord d'une rivière" data-alt-en="A pixel-art city at dusk: old brick quarter, glass towers and green buildings along a river">
-  </picture>
-  <div class="langue" role="group" aria-label="Langue">
-    <button type="button" data-lang="fr" aria-pressed="true">FR</button>
-    <button type="button" data-lang="en" aria-pressed="false">EN</button>
+  <div class="vue" aria-hidden="true">
+    <picture><source media="(max-width: 820px)" srcset="img/mondes/moderne_m.webp"><img id="fond" src="img/mondes/moderne.webp" alt=""></picture>
+    <canvas id="chantier"></canvas>
   </div>
-  <div class="hero-inner hero-grid">
-    <div>
-    <div class="marque">
-      <img src="icon.png" alt="" width="96" height="96">
-      <h1>Metropix</h1>
+  <div class="haut cadre">
+    <a class="logo" href="./"><img src="icon.png" alt="" width="44" height="44">Metropix</a>
+    <nav aria-label="Principal"><a href="#mondes" data-i18n="m1">Mondes</a><a href="#jeu" data-i18n="m2">Le jeu</a><a href="#aide" data-i18n="m3">Aide</a></nav>
+    <div class="langue" role="group" aria-label="Langue / Language">
+      <button type="button" data-lang="fr" aria-pressed="true">FR</button><button type="button" data-lang="en" aria-pressed="false">EN</button>
     </div>
-    <p class="accroche" data-i18n="accroche">Bâtissez votre ville. Regardez-la traverser les époques.</p>
-    <p class="nostalgie" data-i18n="nostalgie">Le jeu de gestion de ville de votre enfance, avec trente ans de nouveautés, dans votre poche.</p>
-    <ul class="arguments">
-      <li data-i18n="g1">Gratuit</li>
-      <li data-i18n="g2">Sans pub</li>
-      <li data-i18n="g3">Sans connexion</li>
-    </ul>
+  </div>
+  <div class="corps-hero cadre">
+  <div class="texte" id="texte">
+    <h1 data-i18n="h1">Une ville. Quinze mondes.</h1>
+    <p class="chapo" data-i18n="chapo">Metropix est un jeu de gestion de ville en pixel art, gratuit et sans publicité, pour iPhone, iPad et Android.</p>
     <div class="stores">
-      <a href="https://apps.apple.com/app/id6831504134" data-store="apple">
-        <img data-badge="apple" src="img/appstore_fr.svg" alt="Télécharger dans l'App Store" data-alt-en="Download on the App Store"></a>
-      <a href="https://play.google.com/store/apps/details?id=com.kennycaldieraro.metropix&amp;referrer=utm_source%3Dmetropix.fr%26utm_medium%3Dsite" data-store="google">
-        <img data-badge="google" src="img/googleplay_fr.png" alt="Disponible sur Google Play" data-alt-en="Get it on Google Play"></a>
-      <div class="qr"><img src="img/qr.png" alt="" width="76" height="76"><span data-i18n="qr">Scannez avec votre téléphone</span></div>
+      <a href="https://apps.apple.com/app/id6831504134" data-store="apple"><img data-badge="apple" src="img/appstore_fr.svg" alt="Télécharger dans l'App Store" data-alt-en="Download on the App Store" width="156" height="52"></a>
+      <a href="https://play.google.com/store/apps/details?id=com.kennycaldieraro.metropix&amp;referrer=utm_source%3Dmetropix.fr%26utm_medium%3Dsite" data-store="google"><img data-badge="google" src="img/googleplay_fr.png" alt="Disponible sur Google Play" data-alt-en="Get it on Google Play" width="175" height="52"></a>
     </div>
+    <div class="fiche"><strong id="nom">Ville moderne</strong><p id="ligne"></p></div>
+  </div>
+  <div class="bas" id="bas">
+    <div class="reglages">
+      <button type="button" id="nuit" aria-pressed="false">Voir la nuit</button>
+      <button type="button" id="pause">Pause</button>
     </div>
-    <figure class="paysage">
-      <video muted loop playsinline preload="auto" poster="img/bande-annonce.jpg" aria-hidden="true">
-        <source src="img/boucle-jeu.mp4" type="video/mp4">
-      </video>
-      <button type="button" class="lecture" hidden data-i18n="voir">Voir le jeu</button>
-      <figcaption>Le jeu en mouvement</figcaption>
-    </figure>
+    <ul class="palette" id="palette"></ul>
+  </div>
   </div>
 </header>
 
 <main>
-  <section class="epoques" aria-labelledby="t-epoques">
-    <h2 id="t-epoques" data-i18n="t_epoques">Un carrefour, quatre époques</h2>
-    <p class="intro" data-i18n="i_epoques">Le même carrefour en 1950, 1975, 2000 et 2025. Dans le jeu, chaque bâtiment garde le style de son année de construction.</p>
-    <div class="scene">
-      <img class="pixel actif" src="img/epoque_1950.jpg" alt="Le carrefour en 1950" data-annee="1950">
-      <img class="pixel" src="img/epoque_1975.jpg" alt="Le carrefour en 1975" data-annee="1975" loading="lazy">
-      <img class="pixel" src="img/epoque_2000.jpg" alt="Le carrefour en 2000" data-annee="2000" loading="lazy">
-      <img class="pixel" src="img/epoque_2025.jpg" alt="Le carrefour en 2025" data-annee="2025" loading="lazy">
-      <div class="annee" aria-hidden="true">1950</div>
-    </div>
-    <div class="frise">
-      <label class="sr" for="temps" style="position:absolute;left:-9999px" data-i18n="l_temps">Année</label>
-      <input id="temps" type="range" min="0" max="3" step="1" value="0" aria-valuetext="1950">
-      <div class="reperes">
-        <button type="button" data-i="0" aria-pressed="true">1950</button>
-        <button type="button" data-i="1" aria-pressed="false">1975</button>
-        <button type="button" data-i="2" aria-pressed="false">2000</button>
-        <button type="button" data-i="3" aria-pressed="false">2025</button>
+  <section id="mondes" aria-labelledby="t-mondes">
+    <div class="cadre">
+      <h2 id="t-mondes" data-i18n="t_mondes">Quinze autres façons d'être maire</h2>
+      <p class="intro" data-i18n="i_mondes">Chaque monde redessine tout : le sol, les rues, les bâtiments, les véhicules, la musique et les humeurs des habitants. Chacun traverse quatre époques.</p>
+      <p class="avis bientot" data-i18n="avis">Les quinze mondes arrivent avec la version 1.2, en préparation pour l'App Store et Google Play.</p>
+      <ul class="mur" id="mur"></ul>
+      <div class="offre">
+        <div><strong data-i18n="o1_t">3,99 € le monde</strong><p data-i18n="o1">Payé une seule fois, gardé pour toujours. Prix en France, il peut varier selon le pays.</p></div>
+        <div><strong data-i18n="o2_t">Dix ans d'essai</strong><p data-i18n="o2">Les dix premières années de jeu sont gratuites dans chaque monde. Ensuite, vous décidez.</p></div>
+        <div><strong data-i18n="o3_t">La ville moderne, gratuite</strong><p data-i18n="o3">Le jeu d'origine reste complet, sans rien à acheter pour avancer.</p></div>
       </div>
     </div>
   </section>
 
-  <section class="pieges" aria-labelledby="t-pieges">
-    <div>
-      <h2 id="t-pieges" data-i18n="t_pieges">Pas de pièges</h2>
-      <p data-i18n="i_pieges">Gratuit pour de vrai. Le jeu est fait pour qu'on y joue, pas pour vous faire payer.</p>
-    </div>
-    <ul>
-      <li><strong data-i18n="p1_t">Pas de pub</strong><span data-i18n="p1">Jamais de vidéo à regarder, jamais de bannière.</span></li>
-      <li><strong data-i18n="p2_t">Pas de chrono</strong><span data-i18n="p2">Pas d'énergie à recharger ni de chantier qui dure des heures.</span></li>
-      <li><strong data-i18n="p3_t">Pas d'achats</strong><span data-i18n="p3">Rien à payer pour aller plus vite : tout le jeu est là.</span></li>
-      <li><strong data-i18n="p4_t">Pas de collecte</strong><span data-i18n="p4">Aucune donnée envoyée. Votre ville reste chez vous.</span></li>
-    </ul>
+  <section class="film" aria-labelledby="t-film">
+    <div class="cadre tete"><h2 id="t-film" data-i18n="t_film">Seize villes en un seul mouvement de caméra</h2></div>
+    <video id="film" muted loop playsinline controls preload="none" poster="img/seize-villes.webp" aria-label="La caméra survole la même ville dans seize mondes, du jour à la nuit"><source src="img/seize-villes.mp4" type="video/mp4"></video>
   </section>
 
-  <section class="jeu" aria-labelledby="t-jeu">
-    <h2 id="t-jeu" data-i18n="t_jeu">Une vraie ville dans la poche</h2>
-    <p class="intro" data-i18n="i_jeu">Tout se joue au doigt, en portrait comme en paysage.</p>
-    <div class="film">
-      <video controls preload="none" playsinline poster="img/bande-annonce.jpg" aria-label="Bande-annonce de Metropix (32 secondes)">
-        <source src="img/bande-annonce.mp4" type="video/mp4">
-      </video>
-    </div>
-    <div class="vitrine">
-      <figure>
-        <div class="telephone"><img src="img/jeu_centre.jpg" alt="La ville vue de dessus et le menu des transports en commun" loading="lazy"></div>
-        <figcaption><h3 data-i18n="f1_t">Tracez, zonez, regardez pousser</h3>
-          <p data-i18n="f1">Rues, avenues, tram, électricité, eau et égouts : les quartiers se densifient si vous les servez bien.</p></figcaption>
-      </figure>
-      <figure>
-        <div class="telephone"><img src="img/jeu_evenement.jpg" alt="Une décision à prendre : une usine chimique veut s'installer" loading="lazy"></div>
-        <figcaption><h3 data-i18n="f2_t">Tranchez en maire</h3>
-          <p data-i18n="f2">Une usine chimique, une grève, un festival : chaque choix a un prix et des conséquences visibles dans la ville.</p></figcaption>
-      </figure>
-      <figure>
-        <div class="telephone"><img src="img/jeu_nuit.jpg" alt="La ville de nuit, fenêtres allumées" loading="lazy"></div>
-        <figcaption><h3 data-i18n="f3_t">Jour, nuit et saisons</h3>
-          <p data-i18n="f3">Les fenêtres s'allument le soir, la neige tombe en hiver, le vent pousse les fumées des usines.</p></figcaption>
-      </figure>
-    </div>
-    <ul class="aussi">
-      <li><strong data-i18n="a1_t">Quartiers et politiques</strong><span data-i18n="a1">Impôts locaux, zones piétonnes, spécialisations : tourisme, culture, high-tech.</span></li>
-      <li><strong data-i18n="a2_t">Pollution et climat</strong><span data-i18n="a2">Air, eau, sols, bruit et bilan carbone, avec le vent qui compte.</span></li>
-      <li><strong data-i18n="a7_t">Fermes, mines et pétrole</strong><span data-i18n="a7">La ville consomme d'abord, le surplus se vend aux voisins.</span></li>
-      <li><strong data-i18n="a3_t">Villes voisines</strong><span data-i18n="a3">Vendez votre électricité, achetez de l'eau, échangez vos déchets.</span></li>
-      <li><strong data-i18n="a4_t">20 succès Game Center</strong><span data-i18n="a4">De la première maison à la mégapole de 2050.</span></li>
-      <li><strong data-i18n="a5_t">Vos parties partout</strong><span data-i18n="a5">Sauvegardes iCloud entre iPhone et iPad, trois emplacements.</span></li>
-      <li><strong data-i18n="a6_t">Français et anglais</strong><span data-i18n="a6">Tutoriel guidé, bac à sable, scénarios et mode photo.</span></li>
-    </ul>
-  </section>
-
-  <section class="histoire" aria-labelledby="t-histoire">
-    <img class="avatar" src="img/souvenir.jpg" alt="Un bureau d'enfant le soir : un ordinateur des années 90, des disquettes et le livret d'un jeu de ville" data-alt-en="A child's desk at night: a 1990s home computer, floppy disks and a city game manual" width="320" height="320" loading="lazy">
-    <div>
-      <h2 id="t-histoire" data-i18n="t_histoire">Pourquoi Metropix</h2>
-      <p data-i18n="h1">J'ai grandi avec SimCity. Le premier sur Amiga 500, à huit ans, puis tous les suivants. Gérer une ville, ses habitants et leurs besoins, c'était mon truc.</p>
-      <p data-i18n="h2">Récemment, j'ai eu envie de rejouer à un jeu comme ça. Il n'en existe plus vraiment. Alors je l'ai fait.</p>
-      <p class="signature"><span data-i18n="h4">Kenny, 40 ans, créateur de Metropix</span></p>
-      <p class="clin" data-i18n="h5">Petit souvenir : le jour où j'ai perdu le livret du premier SimCity, impossible de jouer. Il fallait y lire un mot de passe pour lancer une partie. Ici, promis, pas de mot de passe.</p>
+  <section class="epoques" aria-labelledby="t-epoques">
+    <div class="cadre">
+      <h2 id="t-epoques" data-i18n="t_epoques">Votre ville garde ses rides</h2>
+      <p class="intro" data-i18n="i_epoques">Un bâtiment conserve le style de l'année où il a été construit, jusqu'à sa rénovation. Voici le même quartier à quatre époques.</p>
+      <div class="scene" id="scene"><div class="date" id="date" aria-live="polite">1950</div></div>
+      <div class="commandes">
+        <div class="choix" id="dates" role="group" aria-label="Époque"></div>
+        <div class="choix" id="lieux" role="group" aria-label="Monde">
+          <button type="button" data-lieu="moderne" aria-pressed="true" data-i18n="l1">Ville moderne</button>
+          <button type="button" data-lieu="banquise" aria-pressed="false" data-i18n="l2">Banquise</button>
+        </div>
+      </div>
     </div>
   </section>
 
-  <section class="presse" aria-labelledby="t-aide">
-    <div>
-      <h2 id="t-aide" data-i18n="t_aide">Assistance</h2>
-      <dl class="faq">
-        <div><dt data-i18n="q1">Une question, un bug, une idée ?</dt>
-        <dd><a href="mailto:contact@webplayground.fr">contact@webplayground.fr</a></dd></div>
-        <div><dt data-i18n="q2">Ma partie est-elle sauvegardée ?</dt>
-        <dd data-i18n="r2">Oui, automatiquement chaque année de jeu et à la fermeture. Sur iPhone et iPad, elle suit aussi votre compte iCloud.</dd></div>
-        <div><dt data-i18n="q3">Faut-il une connexion Internet ?</dt>
-        <dd data-i18n="r3">Non, le jeu fonctionne entièrement hors connexion.</dd></div>
+  <section class="jeu" id="jeu" aria-labelledby="t-jeu">
+    <div class="cadre">
+      <h2 id="t-jeu" data-i18n="t_jeu">Du premier chemin au dernier gratte-ciel</h2>
+      <div class="corps">
+        <div class="telephones">
+          <img src="img/jeu/menu.webp" alt="Le menu des transports en commun, au-dessus de la ville" data-alt-en="The public transit menu over the city" width="660" height="1434" loading="lazy">
+          <img src="img/jeu/evenement.webp" alt="Une décision à prendre : une usine chimique frappe à la porte" data-alt-en="A decision to make: a chemical plant wants to move in" width="660" height="1434" loading="lazy">
+        </div>
+        <dl class="liste">
+          <div><dt data-i18n="f1_t">Des rues tracées au doigt</dt><dd data-i18n="f1">Avenues, ponts, tunnels, ronds-points. Puis bus, tram, métro, train et ferry pour vider les bouchons.</dd></div>
+          <div><dt data-i18n="f2_t">73 décisions de maire</dt><dd data-i18n="f2">Une usine chimique, une grève, un festival : chaque réponse a un prix, et la ville le montre.</dd></div>
+          <div><dt data-i18n="f3_t">Le jour, la nuit, les saisons</dt><dd data-i18n="f3">Les fenêtres s'allument une à une, la neige tombe, le vent pousse la fumée vers vos quartiers.</dd></div>
+          <div><dt data-i18n="f4_t">Des voisins à qui vendre</dt><dd data-i18n="f4">Électricité, eau, récoltes, minerai : la ville se sert d'abord, le surplus part de l'autre côté de la carte.</dd></div>
+          <div><dt data-i18n="f5_t">Portrait ou paysage</dt><dd data-i18n="f5">Téléphone ou tablette, trois sauvegardes, tutoriel, bac à sable et mode photo.</dd></div>
+        </dl>
+      </div>
+    </div>
+  </section>
+
+  <section class="franc" aria-labelledby="t-franc">
+    <div class="cadre">
+      <h2 id="t-franc" data-i18n="t_franc">Un jeu gratuit, sans pièges</h2>
+      <dl class="liste">
+        <div><dt data-i18n="p1_t">Aucune publicité</dt><dd data-i18n="p1">Ni bannière, ni vidéo à regarder contre une récompense.</dd></div>
+        <div><dt data-i18n="p2_t">Aucun chrono</dt><dd data-i18n="p2">Pas d'énergie à recharger, pas de gemmes, pas de chantier de huit heures.</dd></div>
+        <div><dt data-i18n="p3_t">Aucun abonnement</dt><dd data-i18n="p3">Les mondes sont facultatifs et se paient une fois. Rien ne s'achète pour aller plus vite.</dd></div>
+        <div><dt data-i18n="p4_t">Aucun compte</dt><dd data-i18n="p4">Le jeu fonctionne hors ligne et votre ville reste sur votre appareil.</dd></div>
       </dl>
+    </div>
+  </section>
+
+  <section class="histoire" id="aide" aria-labelledby="t-histoire">
+    <div class="cadre">
+      <div class="recit">
+        <h2 id="t-histoire" data-i18n="t_histoire">Pourquoi Metropix</h2>
+        <p data-i18n="k1">J'ai grandi avec SimCity. Le premier sur Amiga 500, à huit ans, puis tous les suivants. Gérer une ville, ses habitants et leurs besoins, c'était mon truc.</p>
+        <p data-i18n="k2">Récemment, j'ai eu envie de rejouer à un jeu comme ça. Il n'en existe plus vraiment. Alors je l'ai fait.</p>
+        <p data-i18n="k3">Petit souvenir : le jour où j'ai perdu le livret du premier SimCity, impossible de jouer. Il fallait y lire un mot de passe pour lancer une partie. Ici, promis, pas de mot de passe.</p>
+        <p><strong data-i18n="k4">Kenny, 40 ans, créateur de Metropix</strong></p>
+      </div>
+      <div class="aide">
+        <h2 data-i18n="t_aide">Besoin d'aide</h2>
+        <dl class="liste">
+          <div><dt data-i18n="q1">Une question, un bug, une idée ?</dt><dd><a href="mailto:contact@webplayground.fr">contact@webplayground.fr</a></dd></div>
+          <div><dt data-i18n="q2">Ma partie est-elle sauvegardée ?</dt><dd data-i18n="r2">Oui, chaque année de jeu et à la fermeture. Sur iPhone et iPad, elle suit aussi votre compte iCloud.</dd></div>
+          <div><dt data-i18n="q3">Et si je change de téléphone ?</dt><dd data-i18n="r3">Vos mondes sont liés à votre compte App Store ou Google Play. Le bouton « Restaurer mes achats » les retrouve.</dd></div>
+        </dl>
+      </div>
+    </div>
+  </section>
+
+  <section class="fin" aria-labelledby="t-fin">
+    <img id="fond-fin" src="img/mondes/q_moderne_nuit.webp" alt="" loading="lazy">
+    <div class="cadre">
+      <h2 id="t-fin" data-i18n="t_fin">Votre ville vous attend</h2>
+      <div class="stores">
+        <a href="https://apps.apple.com/app/id6831504134" data-store="apple"><img data-badge="apple" src="img/appstore_fr.svg" alt="Télécharger dans l'App Store" data-alt-en="Download on the App Store" loading="lazy"></a>
+        <a href="https://play.google.com/store/apps/details?id=com.kennycaldieraro.metropix&amp;referrer=utm_source%3Dmetropix.fr%26utm_medium%3Dsite" data-store="google"><img data-badge="google" src="img/googleplay_fr.png" alt="Disponible sur Google Play" data-alt-en="Get it on Google Play" loading="lazy"></a>
+      </div>
     </div>
   </section>
 </main>
 
-<section class="final" aria-labelledby="t-final">
-  <img class="fond" src="img/panorama.jpg" alt="" loading="lazy">
-  <div>
-    <img class="icone" src="icon.png" alt="" width="112" height="112">
-    <h2 id="t-final" data-i18n="t_final">Votre ville vous attend.</h2>
-    <div class="stores">
-      <a href="https://apps.apple.com/app/id6831504134" data-store="apple"><img data-badge="apple" src="img/appstore_fr.svg" alt="Télécharger dans l'App Store" data-alt-en="Download on the App Store"></a>
-      <a href="https://play.google.com/store/apps/details?id=com.kennycaldieraro.metropix&amp;referrer=utm_source%3Dmetropix.fr%26utm_medium%3Dsite" data-store="google"><img data-badge="google" src="img/googleplay_fr.png" alt="Disponible sur Google Play" data-alt-en="Get it on Google Play"></a>
-    </div>
-  </div>
-</section>
-
-<div class="barre" aria-hidden="true">
-  <img src="icon.png" alt="">
-  <div><strong>Metropix</strong><span data-i18n="barre">Gratuit, sans pub</span></div>
-  <a href="telecharger.html" tabindex="-1" data-i18n="installer">Installer</a>
-</div>
-
 <footer>
-  <span>© 2026 Kenny Caldieraro · Webplayground<br><small data-i18n="marque">SimCity est une marque d'Electronic Arts. Metropix est un jeu indépendant, sans lien avec Electronic Arts.</small></span>
-  <nav>
-    <a href="nouveautes.html" data-i18n="n0">Nouveautés</a>
-    <a href="metropix-presse.zip" download data-i18n="n3">Kit presse</a>
-    <a href="confidentialite.html" data-i18n="n1">Confidentialité</a>
-    <a href="cgu.html" data-i18n="n2">Conditions d'utilisation</a>
-    <a href="mailto:contact@webplayground.fr">Contact</a>
-  </nav>
+  <div class="cadre">
+    <span>© 2026 Kenny Caldieraro · Webplayground<small data-i18n="marque">SimCity est une marque d'Electronic Arts. Metropix est un jeu indépendant, sans lien avec Electronic Arts.</small></span>
+    <nav aria-label="Pied de page">
+      <a href="nouveautes.html" data-i18n="n0">Nouveautés</a>
+      <a href="metropix-presse.zip" download data-i18n="n3">Kit presse</a>
+      <a href="confidentialite.html" data-i18n="n1">Confidentialité</a>
+      <a href="cgu.html" data-i18n="n2">Conditions d'utilisation</a>
+    </nav>
+  </div>
 </footer>
 
 <script>
+// id, nom FR, nom EN, couleur vive, fond de page, phrase FR, phrase EN
+const MONDES = [
+  ["moderne", "Ville moderne", "Modern city", "#f0bd4a", "#12141f", "De 1950 à demain, des toits de tuiles aux tours végétalisées. C'est le jeu d'origine, et il est gratuit.", "From 1950 to tomorrow, from tiled roofs to green towers. This is the original game, and it is free."],
+  ["volcan", "Cité de lave", "Lava City", "#ff9a3d", "#1f0f10", "La lave coule à la place de la rivière. Une tortue-volcan y nage et un phénix fait le tour de la ville.", "Lava runs where the river was. A volcano turtle swims in it and a phoenix circles the city."],
+  ["banquise", "Banquise", "Ice Realm", "#8be4ff", "#0e1c33", "Des igloos qui deviennent palais, des orques entre les glaces et une ourse d'aurore qui marche dans le ciel.", "Igloos that grow into palaces, orcas between the floes and an aurora bear walking across the sky."],
+  ["abysses", "Abysses", "The Abyss", "#5fd6f2", "#071a30", "Onze mille mètres d'eau au-dessus des toits. Les tours-méduses éclairent les rues.", "Eleven thousand meters of water above the rooftops. Jellyfish towers light the streets."],
+  ["egypte", "Égypte antique", "Ancient Egypt", "#f2c35a", "#21180d", "Le Nil monte et descend avec les mois. Des villages d'argile aux pyramides, puis aux temples peints.", "The Nile rises and falls with the months. From clay villages to pyramids, then painted temples."],
+  ["neon", "Mégapole Néon", "Neon Megacity", "#ff6fb5", "#110f22", "Il pleut, il fait presque nuit et chaque enseigne se reflète dans la chaussée.", "It is raining, it is almost night, and every sign is mirrored in the street."],
+  ["japon", "Japon ancien", "Ancient Japan", "#ffb3bd", "#14201a", "Des rizières en terrasses, des cerisiers qui changent avec les mois et un dragon de brume.", "Terraced rice fields, cherry trees that follow the months and a dragon made of mist."],
+  ["titan", "Cité-Titan", "Titan City", "#ffb45e", "#1d1420", "Votre ville est bâtie sur le dos d'une bête. Elle respire. Parfois, un œil s'ouvre dans le lac.", "Your city stands on the back of a beast. It breathes. Sometimes an eye opens in the lake."],
+  ["pirates", "Pirates", "Pirates", "#5fe0cf", "#0c2026", "Un naufrage, un lagon, et une ville construite avec les épaves. Attention au kraken.", "A shipwreck, a lagoon, and a city built from the wrecks. Mind the kraken."],
+  ["gothique", "Cité gothique", "Gothic City", "#7fe8bb", "#130f1c", "Des cathédrales dans la brume, des loups dans la lande et une diligence sans cocher.", "Cathedrals in the mist, wolves on the moor and a stagecoach with no driver."],
+  ["mars", "Mars", "Mars", "#ffa27a", "#23100c", "Des fusées sous des dômes de verre. Au fil des époques la glace fond, puis l'herbe pousse.", "Rockets under glass domes. As the eras pass the ice melts, then grass grows."],
+  ["canopee", "Canopée", "Canopy City", "#ffd45e", "#0c2019", "Les rues sont devenues des canaux et les immeubles poussent dans des arbres géants.", "The streets have become canals and the buildings grow inside giant trees."],
+  ["nuages", "Cité des nuages", "Cloud City", "#ffd27a", "#1a1c36", "Des maisons sous ballons, des dirigeables à vapeur et le vide sous les ponts.", "Houses under balloons, steam airships and nothing but sky beneath the bridges."],
+  ["moyenage", "Moyen Âge", "Middle Ages", "#f0cb6a", "#17200f", "Du hameau à colombages aux châteaux de la Renaissance, avec un dragon à nourrir.", "From a timber-framed hamlet to Renaissance castles, with a dragon to feed."],
+  ["prehistoire", "Préhistoire", "Prehistory", "#ffbf78", "#201710", "Tout le confort moderne, en pierre et en os. Les mammouths font tourner les pompes.", "Every modern comfort, in stone and bone. Mammoths run the pumps."],
+  ["farwest", "Far West", "Wild West", "#ffc46b", "#22160d", "Saloons, diligences et locomotives : une ville de pionniers au milieu de la prairie.", "Saloons, stagecoaches and steam engines: a pioneer town in the middle of the prairie."],
+];
+const GRANDS = ["volcan", "abysses", "titan"];
 const EN = {
-  accroche: "Build your city. Watch it live through the eras.",
-  nostalgie: "The city builder of your childhood, with thirty years of new ideas, in your pocket.",
-  g1: "Free", g2: "No ads", g3: "Works offline",
-  t_pieges: "No catch",
-  i_pieges: "Free for real. The game is made to be played, not to make you pay.",
-  p1_t: "No ads", p1: "Never a video to watch, never a banner.",
-  p2_t: "No timers", p2: "No energy to refill, no build that takes hours.",
-  p3_t: "No purchases", p3: "Nothing to buy to go faster: the whole game is there.",
-  p4_t: "No tracking", p4: "No data sent anywhere. Your city stays with you.",
-  t_final: "Your city is waiting.",
+  saut: "Skip to content", m1: "Worlds", m2: "The game", m3: "Help",
+  h1: "One city. Fifteen worlds.",
+  chapo: "Metropix is a pixel art city builder, free and without ads, for iPhone, iPad and Android.",
+  t_mondes: "Fifteen other ways to be mayor",
+  i_mondes: "Every world redraws everything: the ground, the streets, the buildings, the vehicles, the music and the moods of its citizens. Each one goes through four eras.",
+  avis: "The fifteen worlds arrive with version 1.2, now being prepared for the App Store and Google Play.",
+  o1_t: "€3.99 per world", o1: "Paid once, kept forever. Price in France, it may vary by country.",
+  o2_t: "Ten years to try", o2: "The first ten in-game years are free in every world. After that, you decide.",
+  o3_t: "The modern city, free", o3: "The original game stays complete, with nothing to buy to move forward.",
+  t_film: "Sixteen cities in a single camera move",
+  t_epoques: "Your city shows its age",
+  i_epoques: "A building keeps the style of the year it was built until it is renovated. Here is the same neighborhood in four eras.",
+  l1: "Modern city", l2: "Ice Realm",
+  t_jeu: "From the first road to the last skyscraper",
+  f1_t: "Streets drawn with a finger", f1: "Avenues, bridges, tunnels, roundabouts. Then buses, trams, metro, trains and ferries to clear the traffic.",
+  f2_t: "73 decisions for the mayor", f2: "A chemical plant, a strike, a festival: every answer has a price, and the city shows it.",
+  f3_t: "Day, night, seasons", f3: "Windows light up one by one, snow falls, and the wind blows smoke toward your neighborhoods.",
+  f4_t: "Neighbors to sell to", f4: "Power, water, crops, ore: the city takes what it needs, the surplus crosses the edge of the map.",
+  f5_t: "Portrait or landscape", f5: "Phone or tablet, three save slots, a tutorial, a sandbox and a photo mode.",
+  t_franc: "A free game with no catch",
+  p1_t: "No ads", p1: "No banners, and no videos to watch for a reward.",
+  p2_t: "No timers", p2: "No energy to refill, no gems, no eight-hour construction.",
+  p3_t: "No subscription", p3: "Worlds are optional and paid for once. Nothing is sold to make you go faster.",
+  p4_t: "No account", p4: "The game works offline and your city stays on your device.",
   t_histoire: "Why Metropix",
-  h1: "I grew up with SimCity. The first one on an Amiga 500 when I was eight, then every one after. Running a city, its people and their needs, that was my thing.",
-  h2: "Recently I wanted to play a game like that again. There isn't really one anymore. So I made it.",
-  h4: "Kenny, 40, creator of Metropix",
-  h5: "A little memory: the day I lost the manual of the first SimCity, I couldn't play anymore. You had to read a password in it to start a game. Here, no password, promise.",
+  k1: "I grew up with SimCity. The first one on an Amiga 500 when I was eight, then every one after. Running a city, its people and their needs, that was my thing.",
+  k2: "Recently I wanted to play a game like that again. There isn't really one anymore. So I made it.",
+  k3: "A little memory: the day I lost the manual of the first SimCity, I couldn't play anymore. You had to read a password in it to start a game. Here, no password, promise.",
+  k4: "Kenny, 40, creator of Metropix",
+  t_aide: "Need help", q1: "A question, a bug, an idea?",
+  q2: "Is my game saved?", r2: "Yes, every in-game year and when you close the app. On iPhone and iPad it also follows your iCloud account.",
+  q3: "What if I change phones?", r3: "Your worlds are tied to your App Store or Google Play account. The \"Restore purchases\" button brings them back.",
+  t_fin: "Your city is waiting",
   marque: "SimCity is a trademark of Electronic Arts. Metropix is an independent game, not affiliated with Electronic Arts.",
-  barre: "Free, no ads", installer: "Install", voir: "Watch the game",
-  prix: "Free, no ads, works offline. iPhone, iPad and Android.",
-  t_epoques: "One crossroads, four eras",
-  i_epoques: "The same crossroads in 1950, 1975, 2000 and 2025. In the game, every building keeps the style of the year it was built.",
-  l_temps: "Year",
-  t_jeu: "A real city in your pocket",
-  i_jeu: "Everything is played with your finger, in portrait or landscape.",
-  f1_t: "Draw, zone, watch it grow", f1: "Streets, avenues, trams, power, water and sewers: neighborhoods grow denser when you serve them well.",
-  f2_t: "Make the call", f2: "A chemical plant, a strike, a festival: every choice has a price and consequences you can see in the city.",
-  f3_t: "Day, night and seasons", f3: "Windows light up at dusk, snow falls in winter, and the wind carries factory smoke.",
-  a1_t: "Districts and policies", a1: "Local taxes, pedestrian zones, tourism, culture or high-tech specializations.",
-  a2_t: "Pollution and climate", a2: "Air, water, soil, noise and carbon footprint, with the wind playing its part.",
-  a7_t: "Farms, mines and oil", a7: "Your city uses what it needs, the surplus sells to neighbors.",
- a3_t: "Neighboring cities", a3: "Sell your power, buy water, trade your waste.",
-  a4_t: "20 Game Center achievements", a4: "From the first house to the megacity of 2050.",
-  a5_t: "Your games everywhere", a5: "iCloud saves across iPhone and iPad, three save slots.",
-  a6_t: "English and French", a6: "Guided tutorial, sandbox mode, scenarios and photo mode.",
-  t_presse: "Press and creators",
-  p_presse: "Logo, icon, illustrations, screenshots and descriptions in English and French, free to use when writing about the game.",
-  b_presse: "Download the press kit",
-  t_aide: "Support",
-  q1: "A question, a bug, an idea?",
-  q2: "Is my game saved?", r2: "Yes, automatically every in-game year and when you close the app. On iPhone and iPad it also follows your iCloud account.",
-  q3: "Do I need an Internet connection?", r3: "No, the game works fully offline.",
-  n1: "Privacy", n2: "Terms of use", n0: "What's new", n3: "Press kit", qr: "Scan with your phone"
+  n0: "What's new", n1: "Privacy", n2: "Terms of use", n3: "Press kit"
 };
 const FR = {};
-document.querySelectorAll("[data-i18n]").forEach(el => FR[el.dataset.i18n] = el.textContent);
-let lang = "fr";
-{
-  const barre = document.querySelector(".barre");
-  const hero = document.querySelector(".hero");
-  const ua = navigator.userAgent || "";
-  const ios = /iPhone|iPad|iPod/.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
-  const lien = barre.querySelector("a");
-  if (ios) lien.href = "https://apps.apple.com/app/id6831504134";
-  else if (/Android/.test(ua)) lien.href = "https://play.google.com/store/apps/details?id=com.kennycaldieraro.metropix&referrer=utm_source%3Dmetropix.fr%26utm_medium%3Dsite";
-  new IntersectionObserver(([e]) => barre.classList.toggle("visible", !e.isIntersecting)).observe(hero);
-  // vidéo de l'en-tête : lancée par le site ; si l'appareil refuse (économie d'énergie)
-  // ou si l'utilisateur limite les animations, un bouton permet de la lancer
-  const video = document.querySelector(".paysage video");
-  const bouton = document.querySelector(".lecture");
-  const montrer = () => { bouton.hidden = false; };
-  bouton.addEventListener("click", () => {
-    bouton.hidden = true;
-    video.load();
-    video.play().catch(() => { montrer(); bouton.textContent = lang === "en" ? "Video unavailable" : "Vidéo indisponible"; });
+document.querySelectorAll("[data-i18n]").forEach(e => FR[e.dataset.i18n] = e.textContent);
+const $ = id => document.getElementById(id);
+const calme = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const petit = matchMedia("(max-width: 820px)");
+let lang = "fr", actif = 0, nuit = false, tour = null;
+
+// plateforme : un seul badge sur téléphone
+const ua = navigator.userAgent || "";
+const ios = /iPhone|iPad|iPod/.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+document.documentElement.classList.add(ios ? "ios" : /Android/.test(ua) ? "android" : "ordinateur");
+
+// ---- le chantier : la nouvelle ville remplace l'ancienne case par case ----
+const image = i => `img/mondes/${MONDES[i][0]}${nuit ? "_nuit" : ""}${petit.matches ? "_m" : ""}.webp`;
+const charger = src => new Promise((ok, non) => { const m = new Image(); m.onload = () => ok(m); m.onerror = non; m.src = src; });
+let passage = 0;
+async function peindre() {
+  const moi = ++passage, src = image(actif), fond = $("fond"), toile = $("chantier");
+  let neuve; try { neuve = await charger(src); } catch (e) { return; }
+  if (moi !== passage) return;
+  const poser = () => { document.querySelector(".vue source").srcset = src; fond.src = src; };
+  if (calme || document.hidden) { poser(); return; }
+  const w = toile.width = toile.clientWidth, h = toile.height = toile.clientHeight, g = toile.getContext("2d");
+  const k = Math.max(w / neuve.width, h / neuve.height);
+  const pos = getComputedStyle(fond).objectPosition.split(" ").map(parseFloat);
+  const dx = (w - neuve.width * k) * pos[0] / 100, dy = (h - neuve.height * k) * pos[1] / 100;
+  const c = Math.max(32, Math.round(w / 34)), cases = [];
+  for (let y = 0; y < h; y += c) for (let x = 0; x < w; x += c) cases.push([x, y, (x / w * .75 + y / h * .25) * 620 + Math.random() * 260]);
+  cases.sort((a, b) => a[2] - b[2]);
+  let n = 0, t0 = null;
+  const vif = MONDES[actif][3];
+  let fraiches = [];
+  const dessiner = ([x, y]) => g.drawImage(neuve, (x - dx) / k, (y - dy) / k, c / k, c / k, x, y, c, c);
+  requestAnimationFrame(function pas(t) {
+    if (moi !== passage) { return; }
+    t0 ??= t;
+    fraiches.forEach(dessiner); fraiches = [];
+    g.fillStyle = vif;
+    while (n < cases.length && cases[n][2] < t - t0) { const q = cases[n++]; g.fillRect(q[0], q[1], c, c); fraiches.push(q); }
+    if (n < cases.length || fraiches.length) requestAnimationFrame(pas);
+    else { poser(); fond.decode().catch(() => {}).then(() => { if (moi === passage) g.clearRect(0, 0, w, h); }); }
   });
-  if (matchMedia("(prefers-reduced-motion: reduce)").matches) montrer();
-  else video.play().catch(montrer);
 }
-// plateforme : un seul badge sur téléphone, les deux et le QR code sur ordinateur
-{
-  const ua = navigator.userAgent || "";
-  const ios = /iPhone|iPad|iPod/.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
-  document.documentElement.classList.add(ios ? "ios" : /Android/.test(ua) ? "android" : "ordinateur");
+function dire() {
+  const m = MONDES[actif], en = lang === "en";
+  $("nom").textContent = m[en ? 2 : 1];
+  $("ligne").textContent = m[en ? 6 : 5];
+  $("nuit").textContent = nuit ? (en ? "Back to daylight" : "Revenir au jour") : (en ? "See it at night" : "Voir la nuit");
+  $("nuit").setAttribute("aria-pressed", nuit);
+  $("pause").textContent = tour ? "Pause" : (en ? "Play all worlds" : "Faire défiler");
+  $("pause").hidden = calme;
 }
-const BADGES = {
-  fr: { apple: "img/appstore_fr.svg", google: "img/googleplay_fr.png" },
-  en: { apple: "img/appstore_en.svg", google: "img/googleplay_en.png" }
-};
+function choisir(i) {
+  actif = i;
+  const r = document.documentElement.style;
+  r.setProperty("--vif", MONDES[i][3]); r.setProperty("--fond", MONDES[i][4]);
+  document.querySelectorAll("#palette button").forEach((b, k) => {
+    b.setAttribute("aria-pressed", k === i);
+    if (k === i && b.closest("ul").scrollWidth > innerWidth) b.closest("ul").scrollTo({ left: b.parentNode.offsetLeft - innerWidth / 2 + 30, behavior: calme ? "auto" : "smooth" });
+  });
+  $("fond-fin").src = `img/mondes/q_${MONDES[i][0]}_nuit.webp`;
+  dire(); peindre();
+}
+function arreter() { clearInterval(tour); tour = null; dire(); }
+function lancer() {
+  clearInterval(tour);
+  tour = setInterval(() => { if (!document.hidden && scrollY < innerHeight * .6) choisir((actif + 1) % MONDES.length); }, 5200);
+  dire();
+}
+
+// ---- construction des listes ----
+MONDES.forEach((m, i) => {
+  const li = document.createElement("li");
+  li.innerHTML = `<button type="button" aria-pressed="${i === 0}"><img src="img/mondes/v_${m[0]}.webp" alt="" width="120" height="120"></button>`;
+  li.firstChild.addEventListener("click", () => { arreter(); choisir(i); });
+  $("palette").append(li);
+  if (!i) return;
+  const c = document.createElement("li");
+  if (GRANDS.includes(m[0])) c.className = "grand";
+  c.innerHTML = `<button type="button"><img src="img/mondes/q_${m[0]}.webp" alt="" loading="lazy"><img class="nuit" src="img/mondes/q_${m[0]}_nuit.webp" alt="" loading="lazy"><span></span></button>`;
+  c.firstChild.addEventListener("click", () => { arreter(); choisir(i); scrollTo({ top: 0 }); });
+  $("mur").append(c);
+});
+
+// ---- époques ----
+const ANS = { moderne: ["1950", "1975", "2000", "2025"],
+  banquise: { fr: ["Igloos", "Bois peint", "Palais de glace", "Cristal boréal"], en: ["Igloos", "Painted timber", "Ice palaces", "Boreal crystal"] } };
+let lieu = "moderne", date = 0;
+for (const l of ["moderne", "banquise"]) for (let e = 0; e < 4; e++) {
+  const im = new Image(); im.loading = "lazy"; im.alt = ""; im.dataset.cle = l + e; im.src = `img/jeu/epoque_${l}_${e}.webp`; $("scene").prepend(im);
+}
+for (let e = 0; e < 4; e++) { const b = document.createElement("button"); b.type = "button"; b.onclick = () => { date = e; epoque(); }; $("dates").append(b); }
+document.querySelectorAll("#lieux button").forEach(b => b.onclick = () => { lieu = b.dataset.lieu; epoque(); });
+function epoque() {
+  const noms = ANS[lieu][lang] || ANS[lieu];
+  document.querySelectorAll("#scene img").forEach(i => i.classList.toggle("actif", i.dataset.cle === lieu + date));
+  $("date").textContent = noms[date];
+  [...$("dates").children].forEach((b, e) => { b.textContent = noms[e]; b.setAttribute("aria-pressed", e === date); });
+  document.querySelectorAll("#lieux button").forEach(b => b.setAttribute("aria-pressed", b.dataset.lieu === lieu));
+}
+
+// ---- langue ----
 const altFr = new Map();
 function setLang(l) {
-  lang = l;
-  document.documentElement.lang = l;
-  const dict = l === "en" ? EN : FR;
-  document.querySelectorAll("[data-i18n]").forEach(el => { if (dict[el.dataset.i18n]) el.textContent = dict[el.dataset.i18n]; });
-  document.querySelectorAll("[data-alt-en]").forEach(el => {
-    if (!altFr.has(el)) altFr.set(el, el.alt);
-    el.alt = l === "en" ? el.dataset.altEn : altFr.get(el);
-  });
-  document.querySelectorAll("[data-badge]").forEach(el => el.src = BADGES[l][el.dataset.badge]);
+  lang = l; document.documentElement.lang = l;
+  const d = l === "en" ? EN : FR;
+  document.querySelectorAll("[data-i18n]").forEach(e => { if (d[e.dataset.i18n]) e.textContent = d[e.dataset.i18n]; });
+  document.querySelectorAll("[data-alt-en]").forEach(e => { if (!altFr.has(e)) altFr.set(e, e.alt); e.alt = l === "en" ? e.dataset.altEn : altFr.get(e); });
+  document.querySelectorAll("[data-badge]").forEach(e => e.src = e.dataset.badge === "apple" ? `img/appstore_${l}.svg` : `img/googleplay_${l}.png`);
   document.querySelectorAll(".langue button").forEach(b => b.setAttribute("aria-pressed", b.dataset.lang === l));
+  document.querySelectorAll("#palette button").forEach((b, i) => { b.setAttribute("aria-label", MONDES[i][l === "en" ? 2 : 1]); b.title = b.getAttribute("aria-label"); });
+  document.querySelectorAll("#mur span").forEach((s, i) => s.textContent = MONDES[i + 1][l === "en" ? 2 : 1]);
   try { localStorage.setItem("metropix-lang", l); } catch (e) {}
-  showEra(current);
+  dire(); epoque();
 }
-// curseur des époques
-const imgs = [...document.querySelectorAll(".scene img")];
-const annee = document.querySelector(".annee");
-const range = document.getElementById("temps");
-const reperes = [...document.querySelectorAll(".reperes button")];
-let current = 0;
-function showEra(i) {
-  current = i;
-  imgs.forEach((im, k) => im.classList.toggle("actif", k === i));
-  annee.textContent = imgs[i].dataset.annee;
-  range.value = i;
-  range.setAttribute("aria-valuetext", imgs[i].dataset.annee);
-  reperes.forEach((b, k) => b.setAttribute("aria-pressed", k === i));
-}
-let auto = null;
-function stopAuto() { if (auto) { clearInterval(auto); auto = null; } }
-range.addEventListener("input", () => { stopAuto(); showEra(+range.value); });
-if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
-  const obs = new IntersectionObserver(([e]) => {
-    if (!e.isIntersecting) return;
-    obs.disconnect();
-    auto = setInterval(() => { if (current >= 3) { stopAuto(); return; } showEra(current + 1); }, 1700);
-  }, { threshold: 0.6 });
-  obs.observe(document.querySelector(".scene"));
-}
-reperes.forEach(b => b.addEventListener("click", () => { stopAuto(); showEra(+b.dataset.i); }));
-document.querySelectorAll(".langue button").forEach(b => b.addEventListener("click", () => setLang(b.dataset.lang)));
-let saved = null;
-try { saved = localStorage.getItem("metropix-lang"); } catch (e) {}
-setLang(saved || ((navigator.language || "fr").startsWith("fr") ? "fr" : "en"));
+document.querySelectorAll(".langue button").forEach(b => b.onclick = () => setLang(b.dataset.lang));
+$("nuit").onclick = () => { nuit = !nuit; dire(); peindre(); };
+$("pause").onclick = () => { if (tour) arreter(); else { choisir((actif + 1) % MONDES.length); lancer(); } };
+petit.addEventListener("change", peindre);
+const film = $("film");
+if (!calme) new IntersectionObserver(([e]) => e.isIntersecting ? film.play().catch(() => {}) : film.pause(), { threshold: .4 }).observe(film);
+let garde = null; try { garde = localStorage.getItem("metropix-lang"); } catch (e) {}
+setLang(garde || ((navigator.language || "fr").startsWith("fr") ? "fr" : "en"));
+// #volcan, #banquise… ouvre la page directement dans ce monde
+const demande = MONDES.findIndex(m => "#" + m[0] === location.hash);
+if (demande > 0) choisir(demande);
+else if (!calme) setTimeout(() => { if (actif === 0 && !nuit) { choisir(1); lancer(); } }, 1600);
 </script>
 </body>
 </html>
